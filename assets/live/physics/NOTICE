@@ -1,0 +1,22 @@
+A3 browser physics
+
+mujoco.js and mujoco.wasm are the unmodified single-threaded files from
+@mujoco/mujoco 3.10.0, distributed by Google DeepMind under Apache-2.0.
+See MUJOCO_LICENSE.
+https://registry.npmjs.org/@mujoco/mujoco/-/mujoco-3.10.0.tgz
+https://github.com/google-deepmind/mujoco/tree/28009f9105cd92784b7b0b30c0605a5e29107a77/wasm
+
+MUJOCO_THIRD_PARTY.md is the project's full dependency notice from the
+matching MuJoCo 3.10.0 Python wheel. It also lists components used by
+other builds. EMSCRIPTEN_LICENSE reproduces the Emscripten SDK notice
+from the version referenced in this package's WASM build instructions.
+https://github.com/emscripten-core/emscripten/blob/4.0.10/LICENSE
+
+The PD control and initialization logic adapt supermimic-a3/a3_deploy.
+The original MIT copyright and license are in LICENSE.
+
+robot.json adapts the project's a3u_t3d0_093 MuJoCo model. Its upstream
+A3 assets are from AgibotTech under Mulan PSL v2. See UPSTREAM_LICENSE.txt.
+The packet keeps body inertias, joints, collision meshes and contact
+exclusions, omits display geometry and adds the simulation ground plane.
+https://github.com/AgibotTech/A3-A3U-robot-model/tree/589f508ff357447c610a3f3004419035ddc8f153

@@ -1,0 +1,29 @@
+Dense60 controller for browser simulation
+
+policy.js adapts the keyboard path forecast, rotation utilities, observation
+packing and accepted-action feedback from the a3_deploy Python controller.
+The browser implementation adds a verified static-file loader, ONNX Runtime
+Web inference and a worker-safe reset and disposal lifecycle. See
+DEPLOY-LICENSE and DEPLOY-NOTICE for deployment code attribution.
+
+native_policy.onnx is the original, unquantized FP32 keyboard simulation
+export at training update 40,000. The manifest retains the required control
+contract and model identity. The source code licenses do not grant any
+additional rights to the policy weights.
+
+Source checkpoint SHA-256
+b890bb33cae79dbb30f43349aecbd38e2fa4a82df1d5d81afd2531a29c71831d
+ONNX file SHA-256
+a46bbc4dafa4a24e4514e7fd4e6a711d40baab0544b0520a26bb8ec67d6b7832
+
+The two ONNX Runtime Web distribution files under vendor/ are verbatim
+from onnxruntime-web 1.25.1, using only the WASM execution provider.
+https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.25.1.tgz
+https://github.com/microsoft/onnxruntime/tree/v1.25.1
+See vendor/ORT-LICENSE and vendor/ORT-ThirdPartyNotices.txt.
+
+The four JavaScript files under vendor/noble/ are verbatim from
+@noble/hashes 2.0.1. The loader imports them only when the browser
+does not provide SubtleCrypto for SHA-256 checks.
+https://registry.npmjs.org/@noble/hashes/-/hashes-2.0.1.tgz
+See vendor/noble/LICENSE.

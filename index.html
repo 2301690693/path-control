@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-runtime="live">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101e2d">
+<title>Path Control · Live simulation — Learning Motion Priors for Robust Human-Like Path-Conditioned Humanoid Whole-Body Control</title>
+<meta name="description" content="How a 1.2-second path preview guides whole-body humanoid locomotion. Explore the controller, paired tracking results, and hardware trials.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/media/results.jpg" as="image">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/live.css">
+<script type="module" src="assets/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip navigation</a>
+<header id="nav"><div class="wrap bar">
+  <a class="brand" href="#top"><img width="34" height="34" src="assets/mark.svg" alt="">Path Control</a>
+  <nav id="links" aria-label="Main"><a href="#demo">Demo</a><a href="#method">Method</a><a href="#results">Results</a><a href="#trials">Experiments</a><a href="#hardware">Hardware</a><a href="#deploy">Code</a></nav>
+  <div class="actions"><a class="paperBtn" href="assets/docs/paper.pdf" target="_blank" rel="noopener"><i data-icon="file"></i> Paper <i data-icon="out"></i></a><button class="menu" aria-label="Navigation menu" aria-expanded="false" aria-controls="links"><i data-icon="menu"></i></button></div>
+</div></header>
+<main id="main">
+<section id="top" class="dark">
+  <div class="heroMedia"><video id="teaser" muted playsinline preload="metadata" poster="assets/media/results.jpg" src="assets/media/results.mp4" aria-label="A simulated humanoid follows a curved command path"></video></div>
+  <div class="wrap hero">
+    <div class="lead">
+      <div class="tag">Humanoid locomotion</div>
+      <h1>One path.<br><em>Full-body motion.</em></h1>
+      <p>With just 1.2 seconds of future positions and headings, a humanoid coordinates its steps, turns and arm swing.</p>
+      <div class="links"><a class="btn mint" href="#demo" id="try"><i data-icon="pad"></i>Run the policy</a><button class="btn glass" data-film="0"><i data-icon="play"></i>Watch film <small>3:00</small></button></div>
+    </div>
+    <div class="carousel">
+      <div id="shots" role="group" aria-label="Featured simulation">
+        <button aria-pressed="true">Path tracking</button><button aria-pressed="false">Walking</button><button aria-pressed="false">Path preview</button>
+      </div>
+      <button class="circle" data-toggle="teaser" aria-label="Play teaser"><i data-icon="play"></i></button>
+    </div>
+  </div>
+</section>
+<section id="demo" class="block">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="tag">In-browser simulation</div><h2>Take the controls.</h2></div>
+      <p class="for-live">Steer the humanoid or choose a preset below. Your browser runs the 40k policy and MuJoCo physics together, updating the path every 20 ms of simulation time.</p>
+      
+    </div>
+    <div class="console dark" id="console" tabindex="-1" aria-label="Motion controls">
+      <div class="viewport" id="viewport">
+        <div id="render"></div>
+        <div class="over">
+          <span class="badge"><b></b><span class="for-live">Browser simulation</span></span>
+          <div class="toolrow"><div id="performance" hidden><span title="Policy updates per wall-clock second" id="rate">– Hz</span><span title="Displayed frames per second" id="fps">– fps</span></div><button class="circle" id="enlarge" aria-label="Toggle fullscreen" title="Toggle fullscreen"><i data-icon="expand"></i></button></div>
+        </div>
+        <div id="launch"><button class="btn mint"><i data-icon="play"></i><span class="for-live">Run in browser</span></button><span id="loadSize">Initial download · About 58 MB</span>
+          <div class="loading" hidden><div id="progressText">Preparing simulation…</div><progress id="progress" max="1" value="0"></progress></div>
+          <span id="issue" role="status"></span></div>
+        <div id="drive" hidden>
+          <div id="headsUp"><span id="runstate">Paused</span><span id="timer">0.00 s</span></div>
+          <div class="pad" aria-label="Hold to move">
+            <button data-key="q" aria-label="Turn left"><i data-icon="undo"></i><span>Q</span></button>
+            <button data-key="w" aria-label="Forward"><i data-icon="up"></i><span>W</span></button>
+            <button data-key="e" aria-label="Turn right"><i data-icon="redo"></i><span>E</span></button>
+            <button data-key="a" aria-label="Step left"><i data-icon="left"></i><span>A</span></button>
+            <button data-key="s" aria-label="Backward"><i data-icon="down"></i><span>S</span></button>
+            <button data-key="d" aria-label="Step right"><i data-icon="right"></i><span>D</span></button>
+          </div>
+          <dl class="tele"><div><dt>Forward</dt><dd><span id="vx">0.00</span> m/s</dd></div><div><dt>Lateral</dt><dd><span id="vy">0.00</span> m/s</dd></div><div><dt>Turn</dt><dd><span id="wz">0.00</span> rad/s</dd></div></dl>
+        </div>
+      </div>
+      <div class="consoleBar">
+        <div class="toolrow">
+          <button id="simPause" aria-label="Resume motion" title="Resume motion" disabled><i data-icon="play"></i></button>
+          <button id="reset" aria-label="Reset motion" title="Reset (R)" disabled><i data-icon="reset"></i></button>
+          <button id="stop" disabled>Stop <kbd>Space</kbd></button>
+        </div>
+        <div id="demoHint"><label class="routeLabel">Drive<select id="routeMode" aria-label="Live control preset" disabled>
+          <option value="">Manual</option><option value="directions">Four directions</option><option value="bends">S-turns</option><option value="run">Walk to run</option>
+          </select></label><label class="for-live" id="paceLabel">Forward <select id="pace" aria-label="Forward speed command" disabled>
+          <option value="0.6">0.6 m/s</option><option value="1.2" selected>1.2 m/s</option><option value="1.8">1.8 m/s</option><option value="2.4">2.4 m/s</option><option value="3">3.0 m/s</option></select></label></div>
+        <div class="toolrow switches"><label><input type="checkbox" id="path" checked disabled>Path</label><label><input type="checkbox" id="trail" checked disabled>Trail</label></div>
+      </div>
+    </div>
+    <div class="under"><span>Hold <strong>W A S D</strong> to move and <strong>Q E</strong> to turn. Drag to orbit and scroll to zoom.</span><span class="for-live">MuJoCo · ONNX Runtime Web</span></div>
+    <details class="guide"><summary>How to drive and read the display</summary><div class="prose">
+       <p>Hold the keys or on-screen buttons together to steer. Release them to slow down, press Space to stop, P to pause, or R to reset. The forward speed setting is a target. The three readouts show measured body velocities.</p>
+       <p>Choosing a preset resets the simulated robot and sends a sequence of velocity commands. Each pose is computed live. Use a direction key to take over. The cyan line marks the next 1.2 seconds of the path. The orange line traces the robot’s actual motion.</p>
+       <p>The display reports controller updates per wall-clock second and rendered frames per second. A slower device may run below real time. The simulation always takes four 5 ms physics steps per policy update. The policy runs on your device with no connection to a physical robot.</p>
+      </div></details>
+    <noscript>This demo needs JavaScript. <a href="assets/media/film.mp4">Watch the film</a></noscript>
+  </div>
+</section>
+<section id="method" class="block tint">
+  <div class="wrap">
+    <div class="head"><div><div class="tag">Method</div><h2>How does the robot<br>learn to move?</h2></div>
+      <p>A path specifies where to go. It leaves foot placement, knee flexion and arm swing open. We learn that coordination from 47 hours of human motion capture.</p></div>
+    <div class="trip dark">
+      <div class="labels"><span>Teacher</span><span>Distilled</span><span>Optimized</span></div>
+      <video id="stages" loop muted playsinline preload="none" poster="assets/media/stages.jpg" data-src="assets/media/stages.mp4" aria-label="Three policies follow the same curved route in simulation"></video>
+      <button class="circle" data-toggle="stages" aria-label="Play comparison"><i data-icon="play"></i></button>
+    </div>
+    <div class="three">
+      <article><span>Stage A</span><h3>Learn the motion prior</h3><p>The teacher tracks a full-body reference, shown in blue. Reconstructing the motion helps the encoder retain how the joints move together.</p></article>
+      <article><span>Stage B</span><h3>Replace motion with a path</h3><p>The student learns to predict the teacher’s 32-dimensional representation from the robot state and 60 local waypoints, shown in cyan.</p></article>
+      <article><span>Stage C</span><h3>Refine in closed loop</h3><p>A differentiable world model helps refine the path encoder and action decoder. The teacher guides the student on recorded states and states it visits itself.</p></article>
+    </div>
+    <div class="under"><span>Same initial state and route · Stage C at 50k updates</span><button class="textLink" id="diagram">View training framework <i data-icon="expand"></i></button></div>
+  </div>
+</section>
+<section id="results" class="block">
+ <div class="wrap">
+   <div class="head"><div><div class="tag">Paired evaluation</div><h2>Closer tracking across<br>100 trajectories.</h2></div>
+    <p>Compared with offline distillation, closed-loop refinement reduces mean planar velocity error by <b>49%</b> and whole-body position error by <b>58%</b> on these MuJoCo runs.</p></div>
+   <div class="analysis">
+     <div class="metrics">
+       <h3>Mean tracking error</h3>
+       <p>Choose a metric to inspect the individual pairs.</p>
+       <div class="mrow mhead"><span>Metric</span><span>Stage B</span><span>Stage C</span><span>Reduction</span></div>
+       <div id="metrics" role="group" aria-label="Tracking metric">
+        <button class="mrow" aria-pressed="true"><span>Planar velocity <small>m/s</small></span><span>0.229</span><span>0.117</span><span>48.9%</span></button>
+        <button class="mrow" aria-pressed="false"><span>Heading <small>deg</small></span><span>3.91</span><span>2.88</span><span>26.4%</span></button>
+        <button class="mrow" aria-pressed="false"><span>Body position <small>cm</small></span><span>6.48</span><span>2.69</span><span>58.4%</span></button>
+        <button class="mrow" aria-pressed="false"><span>Body velocity <small>m/s</small></span><span>0.290</span><span>0.126</span><span>56.7%</span></button>
+       </div>
+       <a class="textLink" href="assets/data/paired.csv" download><i data-icon="download"></i>Download all three stages <small>CSV</small></a>
+     </div>
+     <figure class="plot"><figcaption><strong id="metricTitle">Planar velocity error</strong><span id="summary"></span></figcaption><div id="scatter"></div><p id="point" aria-live="polite">Each dot is one trajectory. Points below the diagonal favor Stage C.</p></figure>
+   </div>
+   <details><summary>Evaluation protocol and limitations</summary>
+     <div class="prose"><p>The policies follow the same 100 paths from matched initial states. Planar velocity and heading are evaluated over 0.5-second windows. Body position and velocity use 13 keypoints expressed relative to the root position and heading. Percentages use unrounded means.</p>
+     <p>Stage A receives full future motion. Its errors are 0.130 m/s, 2.75°, 1.67 cm and 0.082 m/s in table order. Stages B and C both take a path. The table uses the validation-selected 50k Stage C checkpoint. The demo and square-route examples use a separate 40k checkpoint.</p>
+     <p>All three stages ran to the time limit in all 100 cases. Completion measures duration only. These are development trajectories from a single training seed. Three motion IDs overlap with the teacher’s training set, including the example above.</p></div>
+   </details>
+ </div>
+</section>
+<section id="trials" class="block tint">
+  <div class="wrap">
+    <div class="head"><div><div class="tag">Simulation experiments</div><h2>Changing direction<br>and pace.</h2></div><p>Compare two square routes, follow the transition from walking to running, or inspect the gait alongside a velocity-conditioned PPO controller.</p></div>
+    <div class="tabs" id="experiments" role="group" aria-label="Trial">
+      <button aria-pressed="true">Fixed heading</button><button aria-pressed="false">Turning corners</button><button aria-pressed="false">Walk to run</button><button aria-pressed="false">Gait comparison</button>
+    </div>
+    <div class="trial dark">
+      <div class="scope">
+        <video id="route" poster="assets/media/fixed.jpg" data-src="assets/media/fixed.mp4" preload="none" muted loop playsinline aria-label="Simulation trial"></video>
+        <div class="trace"><div class="traceHead"><span id="quantity">Body heading</span><strong id="value">0.0°</strong></div>
+          <canvas id="chart" width="640" height="520" aria-label="Recorded trajectory synchronized with the video"></canvas>
+          <div class="legend"><span>Command</span><span>Measured</span><span id="vector">Heading</span></div>
+        </div>
+        <div class="gaits" hidden><div class="labels"><span>Velocity · PPO</span><span>Path · Ours</span></div>
+        <div class="speed" role="group" aria-label="Commanded speed"><button aria-pressed="true">0.8 m/s</button><button aria-pressed="false">1.0 m/s</button></div></div>
+      </div>
+      <div class="transport"><button data-toggle="route" aria-label="Play trial"><i data-icon="play"></i></button><input id="seek" type="range" aria-label="Trial time" value="0" max="16" step=".04"><output id="stamp">0.00 / 16 s</output></div>
+    </div>
+    <div class="under"><span id="trialText">The robot faces one direction as it steps forward, left, backward and right. Each side is 3.2 m.</span><a id="raw" class="textLink" href="assets/data/fixed.csv" download><i data-icon="download"></i>Telemetry <small>CSV</small></a></div>
+  </div>
+</section>
+<section id="hardware" class="block dark">
+ <div class="wrap">
+  <div class="head"><div><div class="tag">Hardware</div><h2>On the real robot.</h2></div><p>The onboard RK3588 runs the controller at 50 Hz using measured state and local path commands. A safety rig is present throughout these trials.</p></div>
+  <div class="hardware"><div class="real">
+    <video id="robot" muted playsinline loop preload="none" poster="assets/media/spin.jpg" data-src="assets/media/spin.mp4" aria-label="Supported hardware trial, turning in place"></video>
+    <button class="circle" data-toggle="robot" aria-label="Play hardware clip"><i data-icon="play"></i></button>
+    </div><div id="motions" role="group" aria-label="Hardware trial">
+      <button aria-pressed="true"><span>01</span>Turning in place<i data-icon="right"></i></button>
+      <button aria-pressed="false"><span>02</span>Lateral walking<i data-icon="right"></i></button>
+      <button aria-pressed="false"><span>03</span>Backward walking<i data-icon="right"></i></button>
+      <button aria-pressed="false"><span>04</span>Forward walking<i data-icon="right"></i></button>
+    </div></div>
+   <dl class="stats"><div><dt>Actuated joints</dt><dd>29</dd></div><div><dt>Control rate</dt><dd>50 <small>Hz</small></dd></div><div><dt>Mean inference</dt><dd>2.286 <small>ms</small></dd></div><div><dt>95th percentile</dt><dd>2.353 <small>ms</small></dd></div></dl>
+  </div>
+</section>
+<section id="paper" class="block">
+  <div class="wrap paper">
+    <a class="page" href="assets/docs/paper.pdf" target="_blank" rel="noopener"><img src="assets/docs/page.png" width="650" height="840" loading="lazy" alt="Read the anonymous manuscript"></a>
+    <div><div class="tag">Paper &amp; resources</div>
+      <h2>Learning Motion Priors for Robust Human-Like Path-Conditioned Humanoid Whole-Body Control</h2>
+      <p>Anonymous manuscript · 8 pages</p>
+      <div class="links"><a class="btn ink" href="assets/docs/paper.pdf" target="_blank" rel="noopener"><i data-icon="file"></i>Read paper<i data-icon="out"></i></a>
+      <button class="btn light" data-film="0"><i data-icon="play"></i>Watch film</button></div>
+      <details><summary>Abstract</summary><div class="prose"><p>Local path commands underspecify whole-body coordination, and closed-loop adaptation can degrade motion priors learned from human demonstrations. We propose a three-stage framework for path-conditioned humanoid control. First, a state-conditioned motion encoder and an auxiliary reconstruction objective learn a latent representation of whole-body motion. Second, cross-condition latent distillation transfers this representation to a path encoder. Third, differentiable world-model gradients jointly optimize the path encoder and action decoder on student-visited states. Teacher-student alignment on offline and online states helps preserve the motion prior. We augment paths with bounded perturbations derived from execution residuals. On 100 paired simulation trajectories, closed-loop optimization reduces planar velocity and whole-body position errors by approximately 49% and 58%, respectively, relative to offline distillation. The policy supports multidirectional locomotion and continuous gait transitions without an online motion generator or explicit whole-body references. On a 29-DoF humanoid, it runs at 50 Hz with a mean onboard inference time of 2.286 ms.</p></div></details>
+      <details id="deploy"><summary>Deployment code</summary><div class="prose"><p>The Python example covers the path generator, observation history, ONNX inference interface and joint target feedback for the 40k simulation. You can run the path example without a model. The Python archive excludes model weights. This interactive page loads the 40k FP32 policy into your browser when you launch the simulation.</p><a href="assets/docs/deployment.zip" class="textLink" download><i data-icon="code"></i>Download Python source <small>ZIP</small></a><a class="textLink" href="assets/docs/deployment.md" download>Interface notes <small>MD</small></a></div></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#top">Path Control <i data-icon="up"></i></a><a href="#demo">In-browser simulation</a><button data-film="short">59-second overview</button><a href="#deploy" id="codeLink">Deployment code</a></div></footer>
+<dialog id="filmDialog" aria-label="Project film">
+  <div class="filmBar"><div class="options"><button aria-pressed="true">Full film · 3:00</button><button aria-pressed="false">Overview · 0:59</button></div><button class="circle close" aria-label="Close film"><i data-icon="x"></i></button></div>
+  <video id="film" controls playsinline preload="none"></video>
+  <div class="filmBar"><div id="chapters"><button data-start="0">Overview</button><button data-start="16">Method</button><button data-start="68">Comparison</button><button data-start="90">Routes</button><button data-start="126">Gait</button><button data-start="156">Hardware</button></div><a class="textLink" id="saveFilm" download href="assets/media/film.mp4"><i data-icon="download"></i> MP4</a></div>
+</dialog>
+<dialog id="fig" aria-label="Training framework">
+<div class="filmBar"><span>Three-stage training framework</span><button class="circle close" aria-label="Close figure"><i data-icon="x"></i></button></div>
+<a href="assets/docs/framework.png" target="_blank" rel="noopener"><img loading="lazy" src="assets/docs/framework.png" alt="Diagram of motion encoding and reconstruction, latent distillation and closed-loop optimization"></a></dialog>
+</body>
+</html>

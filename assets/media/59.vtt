@@ -1,0 +1,18 @@
+WEBVTT
+
+1
+00:00:00.450 --> 00:00:06.760
+How can a short path guide both foot placement and arm swing?
+
+2
+00:00:07.200 --> 00:00:10.300
+The teacher tracks whole-body motion.
+
+3
+00:00:10.430 --> 00:00:14.850
+The student uses local paths and robot states.
+
+4
+00:00:15.000 --> 00:00:20.960
+Planar velocity error falls by 49% and whole-body position error by 58%.
+
