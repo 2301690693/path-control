@@ -1,4 +1,6 @@
-# Path Control · In-browser simulation
+# Learning Motion Priors for Robust Human-Like Path-Conditioned Humanoid Whole-Body Control
+
+[Project page](https://2301690693.github.io/path-control/) · [Interactive simulation](https://2301690693.github.io/path-control/#demo) · [Paper PDF](https://2301690693.github.io/path-control/assets/docs/paper.pdf)
 
 This directory is a complete static research site. The demo runs the selected Stage C 40k policy in a Web Worker, with ONNX Runtime Web 1.25.1 and MuJoCo 3.10.0 WebAssembly. Three.js r170 renders the simulated state. Each tab has an independent simulation. There is no inference endpoint, robot connection, build step or runtime CDN.
 
